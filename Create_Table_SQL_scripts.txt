@@ -1,0 +1,76 @@
+
+-- =========================
+-- 1. CREATE TABLES (DDL)
+-- =========================
+
+-- Product Dimension
+CREATE TABLE IF NOT EXISTS Product_Dim (
+    ProductID INT PRIMARY KEY,
+    ProductName VARCHAR(255),
+    Category VARCHAR(100),
+    SubCategory VARCHAR(100),
+    Brand VARCHAR(100),
+    CostPrice NUMERIC(12,2),
+    SellingPrice NUMERIC(12,2)
+);
+
+-- Customer Dimension
+CREATE TABLE IF NOT EXISTS Customer_Dim (
+    CustomerID INT PRIMARY KEY,
+    Name VARCHAR(255),
+    Gender VARCHAR(10),
+    City VARCHAR(100),
+    State VARCHAR(50),
+    Age INT,
+    JoinDate DATE,
+    LoyaltyTier VARCHAR(50)
+);
+
+-- Store Dimension
+CREATE TABLE IF NOT EXISTS Store_Dim (
+    StoreID INT PRIMARY KEY,
+    StoreName VARCHAR(255),
+    City VARCHAR(100),
+    Region VARCHAR(50),
+    Manager VARCHAR(100)
+);
+
+-- Calendar Dimension
+CREATE TABLE IF NOT EXISTS Calendar_Dim (
+    Date DATE PRIMARY KEY,
+    Month INT,
+    Quarter INT,
+    Year INT,
+    FiscalMonth INT,
+    FiscalYear INT
+);
+
+-- Sales Fact
+CREATE TABLE IF NOT EXISTS Sales_Fact (
+    SaleID INT PRIMARY KEY,
+    Date DATE,
+    ProductID INT,
+    StoreID INT,
+    CustomerID INT,
+    Quantity INT,
+    Discount NUMERIC(12,2),
+    -- Revenue can be a persisted computed column in some DBs; calculated in views/measures generally
+    FOREIGN KEY (ProductID) REFERENCES Product_Dim(ProductID),
+    FOREIGN KEY (StoreID) REFERENCES Store_Dim(StoreID),
+    FOREIGN KEY (CustomerID) REFERENCES Customer_Dim(CustomerID)
+);
+
+-- Inventory Fact
+CREATE TABLE IF NOT EXISTS Inventory_Fact (
+    InventoryID VARCHAR(100) PRIMARY KEY,
+    Date DATE,
+    ProductID INT,
+    StoreID INT,
+    OpeningStock INT,
+    PurchaseQty INT,
+    SalesQty INT,
+    ClosingStock INT,
+    FOREIGN KEY (ProductID) REFERENCES Product_Dim(ProductID),
+    FOREIGN KEY (StoreID) REFERENCES Store_Dim(StoreID)
+);
+
